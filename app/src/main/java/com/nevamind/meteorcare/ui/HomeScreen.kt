@@ -43,6 +43,8 @@ fun HomeScreen(
     onLogService: () -> Unit,
 ) {
     val status = ServiceSchedule.status(data, LocalDate.now())
+    val dashKm = ServiceSchedule.latestRawKm(data)      // what the bike's odometer shows
+    val baseline = data.odometerBaselineKm
     val tiles = tileColors()
     val sc = statusColors()
     val statusColor = when (status.severity) {
@@ -74,10 +76,14 @@ fun HomeScreen(
             Text("Current odometer", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(6.dp))
             Text(
-                status.currentKm.km(),
+                dashKm.km(),
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.SemiBold,
             )
+            if (baseline > 0) {
+                Spacer(Modifier.height(6.dp))
+                StatLine("Lifetime total", status.currentKm.km())
+            }
             Spacer(Modifier.height(12.dp))
             Button(onClick = onLogKm, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -101,7 +107,7 @@ fun HomeScreen(
                 color = statusColor,
             )
             Spacer(Modifier.height(12.dp))
-            StatLine("Due at", status.dueKm.km())
+            StatLine("Due at", (status.dueKm - baseline).km())
             status.dueDate?.let { StatLine("Due by", it.pretty()) }
         }
 
@@ -121,7 +127,7 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                StatLine("Odometer", (status.lastServiceKmLifetime ?: last.km).km())
+                StatLine("Odometer", last.km.km())
                 StatLine("Date", LocalDate.ofEpochDay(last.epochDay).pretty())
                 if (last.note.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
