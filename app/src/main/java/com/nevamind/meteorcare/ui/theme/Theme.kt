@@ -51,7 +51,7 @@ object AppColors {
 }
 
 @Composable
-fun MeteorCareTheme(
+fun GarageMateTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {

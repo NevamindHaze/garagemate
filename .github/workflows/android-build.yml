@@ -35,13 +35,13 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Stage APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk MeteorCare-debug.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk GarageMate-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MeteorCare-APK
-          path: MeteorCare-debug.apk
+          name: GarageMate-APK
+          path: GarageMate-debug.apk
 
       - name: Publish to rolling release
         if: github.ref == 'refs/heads/main'
@@ -52,5 +52,5 @@ jobs:
           prerelease: true
           body: >-
             Automatically built debug APK, installable by sideloading.
-            Download MeteorCare-debug.apk below.
-          files: MeteorCare-debug.apk
+            Download GarageMate-debug.apk below.
+          files: GarageMate-debug.apk

@@ -1,12 +1,12 @@
 <div align="center">
 
-# MeteorCare
+# GarageMate
 
 **Log your kilometres. Know when your Royal Enfield Meteor 350 was last serviced, and when the next one is due.**
 
 A small, native Android app in the spirit of [AttendSmartly](https://github.com/NevamindHaze/AttendSmartly) — soft pastel tiles by day, deep jewel tones by night, one screen that tells you what matters at a glance. Everything stays on your phone.
 
-[![Build Android APK](https://github.com/NevamindHaze/meteorcare/actions/workflows/android-build.yml/badge.svg)](https://github.com/NevamindHaze/meteorcare/actions/workflows/android-build.yml)
+[![Build Android APK](https://github.com/NevamindHaze/garagemate/actions/workflows/android-build.yml/badge.svg)](https://github.com/NevamindHaze/garagemate/actions/workflows/android-build.yml)
 
 </div>
 
@@ -24,13 +24,13 @@ A small, native Android app in the spirit of [AttendSmartly](https://github.com/
 
 ## Install
 
-MeteorCare is not on the Play Store — you sideload the APK.
+GarageMate is not on the Play Store — you sideload the APK.
 
-1. Open the [**latest release**](https://github.com/NevamindHaze/meteorcare/releases/tag/apk-latest) and download `MeteorCare-debug.apk`.
+1. Open the [**latest release**](https://github.com/NevamindHaze/garagemate/releases/tag/apk-latest) and download `GarageMate-debug.apk`.
 2. Copy it to your phone and open it. Allow "install unknown apps" if prompted.
 3. Install and open.
 
-Every push to `main` rebuilds the APK and updates that release automatically. You can also grab the APK from any [Actions run](https://github.com/NevamindHaze/meteorcare/actions) under **Artifacts**.
+Every push to `main` rebuilds the APK and updates that release automatically. You can also grab the APK from any [Actions run](https://github.com/NevamindHaze/garagemate/actions) under **Artifacts**.
 
 > The APK is signed with the standard Android **debug** key, which is enough to install and run. It is not a Play-Store release build.
 
@@ -69,8 +69,8 @@ app/src/test/...            ServiceSchedule unit tests
 You only need this if you want to build locally instead of via CI.
 
 ```bash
-git clone https://github.com/NevamindHaze/meteorcare.git
-cd meteorcare
+git clone https://github.com/NevamindHaze/garagemate.git
+cd garagemate
 gradle assembleDebug   # needs JDK 17 and the Android SDK (compileSdk 34)
 ```
 

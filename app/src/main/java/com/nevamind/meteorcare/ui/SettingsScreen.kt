@@ -127,7 +127,7 @@ fun SettingsScreen(
             Text("About", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             Text(
-                "MeteorCare keeps every reading and service on your phone only — no account, no servers.",
+                "GarageMate keeps every reading and service on your phone only — no account, no servers.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

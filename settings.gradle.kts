@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MeteorCare"
+rootProject.name = "GarageMate"
 include(":app")

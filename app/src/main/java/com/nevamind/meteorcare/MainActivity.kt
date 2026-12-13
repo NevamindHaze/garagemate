@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nevamind.meteorcare.data.Repository
 import com.nevamind.meteorcare.ui.AppScaffold
-import com.nevamind.meteorcare.ui.theme.MeteorCareTheme
+import com.nevamind.meteorcare.ui.theme.GarageMateTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val repo = Repository(applicationContext)
         setContent {
-            MeteorCareTheme {
+            GarageMateTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val vm: MainViewModel = viewModel(factory = MainViewModel.Factory(repo))
                     AppScaffold(vm)

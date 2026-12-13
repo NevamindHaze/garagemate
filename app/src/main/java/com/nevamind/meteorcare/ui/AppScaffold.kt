@@ -37,7 +37,7 @@ fun AppScaffold(vm: MainViewModel) {
     var dialog by remember { mutableStateOf<DialogKind?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("MeteorCare") }) },
+        topBar = { TopAppBar(title = { Text("GarageMate") }) },
         bottomBar = {
             NavigationBar {
                 Tab.entries.forEach { t ->
