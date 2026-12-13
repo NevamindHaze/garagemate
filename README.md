@@ -16,6 +16,7 @@ A small, native Android app in the spirit of [AttendSmartly](https://github.com/
 - **Log km in seconds.** Update the odometer whenever you like; the app keeps the history.
 - **Record each service.** Odometer, date and an optional note.
 - **Royal Enfield Meteor 350 schedule, built in.** First service at 500 km / 45 days, then every 5,000 km / 6 months — the dealer-visit schedule. All four numbers are **editable** in Settings so you can match your own owner's manual exactly.
+- **Survives an odometer reset.** If your cluster was replaced or reset (e.g. after an accident), set the lifetime km ridden before the reset in **Settings → Odometer reset**. You keep entering the plain dash reading; the app adds the baseline so services keep counting on true lifetime km.
 - **History.** Every reading and service in one list, newest first, each deletable.
 - **Private.** No account, no servers, no analytics. Data is a single JSON file in the app's own storage.
 

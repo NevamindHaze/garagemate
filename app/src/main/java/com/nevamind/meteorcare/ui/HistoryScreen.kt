@@ -42,6 +42,7 @@ fun HistoryScreen(
     onDeleteReading: (String) -> Unit,
     onDeleteService: (String) -> Unit,
 ) {
+    val baseline = data.odometerBaselineKm
     val entries: List<Entry> = buildList {
         data.services.forEach { add(Entry.Service(it.id, it.epochDay, it.km, it.note)) }
         data.readings.forEach { add(Entry.Reading(it.id, it.epochDay, it.km)) }
@@ -87,7 +88,7 @@ fun HistoryScreen(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            "${entry.km.km()}  ·  ${LocalDate.ofEpochDay(entry.epochDay).pretty()}",
+                            "${(baseline + entry.km).km()}  ·  ${LocalDate.ofEpochDay(entry.epochDay).pretty()}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

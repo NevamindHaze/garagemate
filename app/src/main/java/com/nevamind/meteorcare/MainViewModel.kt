@@ -38,6 +38,8 @@ class MainViewModel(private val repo: Repository) : ViewModel() {
 
     fun setPurchaseDate(date: LocalDate?) = update { d -> d.copy(purchaseEpochDay = date?.toEpochDay()) }
 
+    fun setBaseline(km: Int) = update { d -> d.copy(odometerBaselineKm = km.coerceAtLeast(0)) }
+
     fun setSchedule(schedule: Schedule) = update { d -> d.copy(schedule = schedule) }
 
     class Factory(private val repo: Repository) : ViewModelProvider.Factory {

@@ -36,6 +36,12 @@ data class Schedule(
 @Serializable
 data class AppData(
     val purchaseEpochDay: Long? = null,
+    /**
+     * Lifetime km ridden before the current odometer. 0 normally; set it after a
+     * cluster/odometer reset so lifetime km = this baseline + the dash reading.
+     * Readings and services are always stored as the raw dash value.
+     */
+    val odometerBaselineKm: Int = 0,
     val readings: List<OdometerReading> = emptyList(),
     val services: List<ServiceRecord> = emptyList(),
     val schedule: Schedule = Schedule(),

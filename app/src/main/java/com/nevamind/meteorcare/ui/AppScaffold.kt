@@ -67,6 +67,7 @@ fun AppScaffold(vm: MainViewModel) {
                     data = data,
                     onSetPurchaseDate = vm::setPurchaseDate,
                     onSetSchedule = vm::setSchedule,
+                    onSetBaseline = vm::setBaseline,
                 )
             }
         }
@@ -77,7 +78,7 @@ fun AppScaffold(vm: MainViewModel) {
             title = "Update odometer",
             confirmLabel = "Save",
             showNote = false,
-            initialKm = com.nevamind.meteorcare.logic.ServiceSchedule.currentKm(data),
+            initialKm = com.nevamind.meteorcare.logic.ServiceSchedule.latestRawKm(data),
             onConfirm = { km, date, _ -> vm.addReading(km, date); dialog = null },
             onDismiss = { dialog = null },
         )
@@ -85,7 +86,7 @@ fun AppScaffold(vm: MainViewModel) {
             title = "Log a service",
             confirmLabel = "Save",
             showNote = true,
-            initialKm = com.nevamind.meteorcare.logic.ServiceSchedule.currentKm(data),
+            initialKm = com.nevamind.meteorcare.logic.ServiceSchedule.latestRawKm(data),
             onConfirm = { km, date, note -> vm.addService(km, date, note); dialog = null },
             onDismiss = { dialog = null },
         )

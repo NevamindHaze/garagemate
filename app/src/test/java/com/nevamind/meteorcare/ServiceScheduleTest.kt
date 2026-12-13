@@ -68,6 +68,21 @@ class ServiceScheduleTest {
         assertTrue(status.verdict.contains("Overdue"))
     }
 
+    @Test fun baselineAddsToDashReadingsForLifetimeKm() {
+        val today = LocalDate.of(2026, 12, 14)
+        val data = AppData(
+            odometerBaselineKm = 21000,                 // lifetime before the odometer reset
+            readings = listOf(OdometerReading("r", today.toEpochDay(), 3000)),            // dash shows 3000
+            services = listOf(ServiceRecord("s", today.minusMonths(2).toEpochDay(), 100)), // serviced at dash 100
+        )
+        val status = ServiceSchedule.status(data, today)
+        assertEquals(24000, status.currentKm)               // 21000 + 3000
+        assertEquals(21100, status.lastServiceKmLifetime)   // 21000 + 100
+        assertEquals(25000, status.dueKm)                   // next 5000 milestone after 21100
+        assertEquals(1000, status.kmRemaining)              // 25000 - 24000
+        assertEquals(Severity.OK, status.severity)
+    }
+
     @Test fun dueSoonWithinThreshold() {
         val today = LocalDate.of(2026, 6, 1)
         val data = AppData(

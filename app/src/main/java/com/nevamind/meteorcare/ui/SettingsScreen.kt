@@ -41,12 +41,14 @@ fun SettingsScreen(
     data: AppData,
     onSetPurchaseDate: (LocalDate?) -> Unit,
     onSetSchedule: (Schedule) -> Unit,
+    onSetBaseline: (Int) -> Unit,
 ) {
     val s = data.schedule
     var firstKm by remember(s) { mutableStateOf(s.firstServiceKm.toString()) }
     var stepKm by remember(s) { mutableStateOf(s.stepKm.toString()) }
     var firstDays by remember(s) { mutableStateOf(s.firstServiceDays.toString()) }
     var months by remember(s) { mutableStateOf(s.intervalMonths.toString()) }
+    var baseline by remember(data.odometerBaselineKm) { mutableStateOf(data.odometerBaselineKm.toString()) }
     var showDatePicker by remember { mutableStateOf(false) }
 
     val purchase = data.purchaseEpochDay?.let { LocalDate.ofEpochDay(it) }
@@ -89,6 +91,27 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        Tile {
+            Text("Odometer reset", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "If your odometer was replaced or reset, enter the lifetime km ridden BEFORE the reset. " +
+                    "GarageMate adds it to your dash readings, so services keep counting on true lifetime km. " +
+                    "Leave 0 if your odometer has never been reset.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(14.dp))
+            NumberField("Km before reset (baseline)", baseline) { baseline = it }
+            Spacer(Modifier.height(10.dp))
+            StatLine("Current lifetime", com.nevamind.meteorcare.logic.ServiceSchedule.currentKm(data).km())
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { onSetBaseline(baseline.toIntOrNull() ?: 0) },
+            ) { Text("Save baseline") }
         }
 
         Tile {

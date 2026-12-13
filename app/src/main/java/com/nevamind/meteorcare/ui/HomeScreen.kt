@@ -121,7 +121,7 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                StatLine("Odometer", last.km.km())
+                StatLine("Odometer", (status.lastServiceKmLifetime ?: last.km).km())
                 StatLine("Date", LocalDate.ofEpochDay(last.epochDay).pretty())
                 if (last.note.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))

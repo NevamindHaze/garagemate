@@ -11,6 +11,8 @@ enum class Severity { OK, SOON, OVERDUE }
 data class ServiceStatus(
     val currentKm: Int,
     val lastService: ServiceRecord?,
+    /** Last service odometer as lifetime km (dash value + baseline), null if none. */
+    val lastServiceKmLifetime: Int?,
     val dueKm: Int,
     /** Positive = km left until due; negative = km overdue. */
     val kmRemaining: Int,
@@ -35,11 +37,14 @@ object ServiceSchedule {
         else ((lastServiceKm / step) + 1) * step
     }
 
-    /** Highest odometer we know about: the latest reading or latest service, whichever is greater. */
-    fun currentKm(data: AppData): Int = maxOf(
+    /** Highest raw dash value entered: the latest reading or service, without the baseline. */
+    fun latestRawKm(data: AppData): Int = maxOf(
         data.readings.maxOfOrNull { it.km } ?: 0,
         data.services.maxOfOrNull { it.km } ?: 0,
     )
+
+    /** Current lifetime km: the highest dash value plus any pre-reset baseline. */
+    fun currentKm(data: AppData): Int = data.odometerBaselineKm + latestRawKm(data)
 
     private fun latestService(data: AppData): ServiceRecord? =
         data.services.maxWithOrNull(compareBy({ it.epochDay }, { it.km }))
@@ -47,7 +52,7 @@ object ServiceSchedule {
     fun status(data: AppData, today: LocalDate): ServiceStatus {
         val current = currentKm(data)
         val last = latestService(data)
-        val lastKm = last?.km ?: 0
+        val lastKm = data.odometerBaselineKm + (last?.km ?: 0)
         val dueKm = nextServiceKm(lastKm, data.schedule)
         val kmRemaining = dueKm - current
 
@@ -71,6 +76,7 @@ object ServiceSchedule {
         return ServiceStatus(
             currentKm = current,
             lastService = last,
+            lastServiceKmLifetime = last?.let { data.odometerBaselineKm + it.km },
             dueKm = dueKm,
             kmRemaining = kmRemaining,
             dueDate = dueDate,
