@@ -80,6 +80,16 @@ class ServiceScheduleTest {
         assertEquals(Severity.OK, status.severity)
     }
 
+    @Test fun progressReflectsIntervalFraction() {
+        val today = LocalDate.of(2026, 6, 1)
+        val data = AppData(
+            readings = listOf(OdometerReading("r", today.toEpochDay(), 3000)),
+            services = listOf(ServiceRecord("s", today.minusMonths(1).toEpochDay(), 500)),
+        )
+        val status = ServiceSchedule.status(data, today)
+        assertEquals(0.5f, status.progress, 0.02f) // 2500 of 5000 km done
+    }
+
     @Test fun dueSoonWithinThreshold() {
         val today = LocalDate.of(2026, 6, 1)
         val data = AppData(

@@ -21,6 +21,8 @@ data class ServiceStatus(
     val daysRemaining: Long?,
     val severity: Severity,
     val verdict: String,
+    /** How far through the interval, 0 (just serviced) to 1 (due); can exceed 1 when overdue. */
+    val progress: Float,
 )
 
 object ServiceSchedule {
@@ -67,9 +69,20 @@ object ServiceSchedule {
         }
         val daysRemaining = dueDate?.let { ChronoUnit.DAYS.between(today, it) }
 
+        // How far through the interval, taking the km and date clocks and using whichever is further along.
+        val anchorKm = lastLifetimeKm ?: 0
+        val kmFraction = (current - anchorKm).toFloat() / (dueKm - anchorKm).coerceAtLeast(1)
+        val startDate = last?.let { LocalDate.ofEpochDay(it.epochDay) }
+            ?: data.purchaseEpochDay?.let { LocalDate.ofEpochDay(it) }
+        val dateFraction = if (dueDate != null && startDate != null) {
+            val span = ChronoUnit.DAYS.between(startDate, dueDate).coerceAtLeast(1)
+            ChronoUnit.DAYS.between(startDate, today).toFloat() / span
+        } else null
+        val progress = maxOf(kmFraction, dateFraction ?: kmFraction).coerceAtLeast(0f)
+
         val overdue = kmRemaining < 0 || (daysRemaining != null && daysRemaining < 0)
         val soon = !overdue &&
-            (kmRemaining <= SOON_KM || (daysRemaining != null && daysRemaining <= SOON_DAYS))
+            (progress >= 0.85f || kmRemaining <= SOON_KM || (daysRemaining != null && daysRemaining <= SOON_DAYS))
         val severity = when {
             overdue -> Severity.OVERDUE
             soon -> Severity.SOON
@@ -86,6 +99,7 @@ object ServiceSchedule {
             daysRemaining = daysRemaining,
             severity = severity,
             verdict = buildVerdict(severity, kmRemaining, daysRemaining),
+            progress = progress,
         )
     }
 

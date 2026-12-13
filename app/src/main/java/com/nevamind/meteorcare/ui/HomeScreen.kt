@@ -18,11 +18,16 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,21 +97,53 @@ fun HomeScreen(
             }
         }
 
-        // Next service — the headline verdict
+        // Next service — countdown + progress
         Tile(background = tiles.b) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(statusIcon, contentDescription = null, tint = statusColor, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(10.dp))
                 Text("Next service", style = MaterialTheme.typography.titleMedium)
             }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                status.verdict,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
+            Spacer(Modifier.height(14.dp))
+
+            val kmOver = status.kmRemaining < 0
+            val days = status.daysRemaining
+            val daysOver = days != null && days < 0
+            Row(modifier = Modifier.fillMaxWidth()) {
+                CountItem(
+                    value = "%,d".format(if (kmOver) -status.kmRemaining else status.kmRemaining),
+                    label = if (kmOver) "km over" else "km to go",
+                    color = statusColor,
+                )
+                CountItem(
+                    value = when {
+                        days == null -> "—"
+                        daysOver -> "${-days}"
+                        else -> "$days"
+                    },
+                    label = when {
+                        days == null -> "days"
+                        daysOver -> "days over"
+                        else -> "days to go"
+                    },
+                    color = statusColor,
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+            LinearProgressIndicator(
+                progress = { status.progress.coerceIn(0f, 1f) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(5.dp)),
                 color = statusColor,
+                trackColor = statusColor.copy(alpha = 0.18f),
+                gapSize = 0.dp,
+                drawStopIndicator = {},
             )
-            Spacer(Modifier.height(12.dp))
+
+            Spacer(Modifier.height(14.dp))
             StatLine("Due at", (status.dueKm - baseline).km())
             status.dueDate?.let { StatLine("Due by", it.pretty()) }
         }
@@ -147,5 +184,25 @@ fun HomeScreen(
         }
 
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun RowScope.CountItem(value: String, label: String, color: Color) {
+    Column(
+        modifier = Modifier.weight(1f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            value,
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Bold,
+            color = color,
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
