@@ -1,0 +1,106 @@
+package com.nevamind.meteorcare.logic
+
+import com.nevamind.meteorcare.data.AppData
+import com.nevamind.meteorcare.data.Schedule
+import com.nevamind.meteorcare.data.ServiceRecord
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+enum class Severity { OK, SOON, OVERDUE }
+
+data class ServiceStatus(
+    val currentKm: Int,
+    val lastService: ServiceRecord?,
+    val dueKm: Int,
+    /** Positive = km left until due; negative = km overdue. */
+    val kmRemaining: Int,
+    val dueDate: LocalDate?,
+    /** Positive = days left; negative = days overdue; null = no date basis. */
+    val daysRemaining: Long?,
+    val severity: Severity,
+    val verdict: String,
+)
+
+object ServiceSchedule {
+
+    /** Thresholds at which a service becomes "due soon". */
+    private const val SOON_KM = 300
+    private const val SOON_DAYS = 14L
+
+    /** The first schedule milestone strictly after [lastServiceKm]. */
+    fun nextServiceKm(lastServiceKm: Int, schedule: Schedule): Int {
+        val first = schedule.firstServiceKm
+        val step = schedule.stepKm.coerceAtLeast(1)
+        return if (lastServiceKm < first) first
+        else ((lastServiceKm / step) + 1) * step
+    }
+
+    /** Highest odometer we know about: the latest reading or latest service, whichever is greater. */
+    fun currentKm(data: AppData): Int = maxOf(
+        data.readings.maxOfOrNull { it.km } ?: 0,
+        data.services.maxOfOrNull { it.km } ?: 0,
+    )
+
+    private fun latestService(data: AppData): ServiceRecord? =
+        data.services.maxWithOrNull(compareBy({ it.epochDay }, { it.km }))
+
+    fun status(data: AppData, today: LocalDate): ServiceStatus {
+        val current = currentKm(data)
+        val last = latestService(data)
+        val lastKm = last?.km ?: 0
+        val dueKm = nextServiceKm(lastKm, data.schedule)
+        val kmRemaining = dueKm - current
+
+        val dueDate: LocalDate? = when {
+            last != null -> LocalDate.ofEpochDay(last.epochDay).plusMonths(data.schedule.intervalMonths.toLong())
+            data.purchaseEpochDay != null ->
+                LocalDate.ofEpochDay(data.purchaseEpochDay).plusDays(data.schedule.firstServiceDays.toLong())
+            else -> null
+        }
+        val daysRemaining = dueDate?.let { ChronoUnit.DAYS.between(today, it) }
+
+        val overdue = kmRemaining < 0 || (daysRemaining != null && daysRemaining < 0)
+        val soon = !overdue &&
+            (kmRemaining <= SOON_KM || (daysRemaining != null && daysRemaining <= SOON_DAYS))
+        val severity = when {
+            overdue -> Severity.OVERDUE
+            soon -> Severity.SOON
+            else -> Severity.OK
+        }
+
+        return ServiceStatus(
+            currentKm = current,
+            lastService = last,
+            dueKm = dueKm,
+            kmRemaining = kmRemaining,
+            dueDate = dueDate,
+            daysRemaining = daysRemaining,
+            severity = severity,
+            verdict = buildVerdict(severity, kmRemaining, daysRemaining),
+        )
+    }
+
+    private fun buildVerdict(severity: Severity, kmRemaining: Int, daysRemaining: Long?): String {
+        fun km(n: Int) = "%,d km".format(n)
+        return when (severity) {
+            Severity.OVERDUE -> {
+                val parts = mutableListOf<String>()
+                if (kmRemaining < 0) parts += km(-kmRemaining)
+                if (daysRemaining != null && daysRemaining < 0) parts += "${-daysRemaining} days"
+                if (parts.isEmpty()) "Service overdue" else "Overdue by " + parts.joinToString(" / ")
+            }
+            Severity.SOON -> {
+                val parts = mutableListOf<String>()
+                parts += km(kmRemaining.coerceAtLeast(0))
+                if (daysRemaining != null) parts += "${daysRemaining.coerceAtLeast(0)} days"
+                "Due soon — " + parts.joinToString(" or ") + " left"
+            }
+            Severity.OK -> {
+                val parts = mutableListOf<String>()
+                parts += km(kmRemaining)
+                if (daysRemaining != null) parts += "$daysRemaining days"
+                "Next service in " + parts.joinToString(" or ")
+            }
+        }
+    }
+}
