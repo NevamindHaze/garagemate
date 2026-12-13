@@ -118,7 +118,8 @@ fun SettingsScreen(
             Text("Service schedule", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Royal Enfield Meteor 350 defaults. Edit to match your own owner's manual.",
+                "Royal Enfield Meteor 350 defaults. The recurring interval counts from your last " +
+                    "logged service. Edit to match your own owner's manual.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

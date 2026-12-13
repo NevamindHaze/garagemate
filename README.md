@@ -33,6 +33,8 @@ GarageMate is not on the Play Store — you sideload the APK.
 
 Every push to `main` rebuilds the APK and updates that release automatically. You can also grab the APK from any [Actions run](https://github.com/NevamindHaze/garagemate/actions) under **Artifacts**.
 
+**Auto-updates with [Obtainium](https://github.com/ImranR98/Obtainium):** add this repo's URL (`https://github.com/NevamindHaze/garagemate`) as an app. Obtainium tracks the rolling `apk-latest` release, so each push updates you automatically.
+
 > The APK is signed with the standard Android **debug** key, which is enough to install and run. It is not a Play-Store release build.
 
 ## Tech stack

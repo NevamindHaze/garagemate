@@ -29,12 +29,15 @@ object ServiceSchedule {
     private const val SOON_KM = 300
     private const val SOON_DAYS = 14L
 
-    /** The first schedule milestone strictly after [lastServiceKm]. */
-    fun nextServiceKm(lastServiceKm: Int, schedule: Schedule): Int {
-        val first = schedule.firstServiceKm
+    /**
+     * Next service odometer (lifetime km). Counted from the last service:
+     * [lastServiceLifetimeKm] + the step. With no service yet (null), it's the
+     * first-service milestone.
+     */
+    fun nextServiceKm(lastServiceLifetimeKm: Int?, schedule: Schedule): Int {
         val step = schedule.stepKm.coerceAtLeast(1)
-        return if (lastServiceKm < first) first
-        else ((lastServiceKm / step) + 1) * step
+        return if (lastServiceLifetimeKm == null) schedule.firstServiceKm
+        else lastServiceLifetimeKm + step
     }
 
     /** Highest raw dash value entered: the latest reading or service, without the baseline. */
@@ -52,8 +55,8 @@ object ServiceSchedule {
     fun status(data: AppData, today: LocalDate): ServiceStatus {
         val current = currentKm(data)
         val last = latestService(data)
-        val lastKm = data.odometerBaselineKm + (last?.km ?: 0)
-        val dueKm = nextServiceKm(lastKm, data.schedule)
+        val lastLifetimeKm = last?.let { data.odometerBaselineKm + it.km }
+        val dueKm = nextServiceKm(lastLifetimeKm, data.schedule)
         val kmRemaining = dueKm - current
 
         val dueDate: LocalDate? = when {
@@ -76,7 +79,7 @@ object ServiceSchedule {
         return ServiceStatus(
             currentKm = current,
             lastService = last,
-            lastServiceKmLifetime = last?.let { data.odometerBaselineKm + it.km },
+            lastServiceKmLifetime = lastLifetimeKm,
             dueKm = dueKm,
             kmRemaining = kmRemaining,
             dueDate = dueDate,
