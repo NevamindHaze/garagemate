@@ -23,6 +23,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Ensure stable signing keystore
+        run: |
+          if [ ! -f app/signing.jks ]; then
+            keytool -genkeypair -v \
+              -keystore app/signing.jks \
+              -storepass garagemate -keypass garagemate \
+              -alias garagemate -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=GarageMate, O=NevamindHaze, C=IN"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f app/signing.jks
+            git commit -m "Add stable app signing keystore"
+            git push || echo "Keystore push skipped (read-only context); build continues with local keystore."
+          fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -31,27 +46,30 @@ jobs:
       - name: Run unit tests
         run: gradle testDebugUnitTest --no-daemon --stacktrace
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build signed release APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Stage APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk GarageMate-debug.apk
+        run: cp app/build/outputs/apk/release/app-release.apk GarageMate.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: GarageMate-APK
-          path: GarageMate-debug.apk
+          path: GarageMate.apk
 
       - name: Publish to rolling release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
-          name: Latest APK (debug)
+          name: Latest APK
           prerelease: false
           make_latest: true
           body: >-
-            Automatically built debug APK, installable by sideloading.
-            Download GarageMate-debug.apk below.
-          files: GarageMate-debug.apk
+            Automatically built, signed release APK (version 1.0.${{ github.run_number }}),
+            installable by sideloading. Download GarageMate.apk below.
+          files: GarageMate.apk

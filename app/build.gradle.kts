@@ -13,13 +13,26 @@ android {
         applicationId = "com.nevamind.meteorcare"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = (System.getenv("VERSION_CODE")?.toIntOrNull()) ?: 1
+        versionName = System.getenv("VERSION_NAME") ?: "1.0.0"
+    }
+
+    // Stable signing key so every CI build shares one signature and updates
+    // install over each other. The keystore is committed (self-signed, personal
+    // sideload app); it is not a Play Store release key.
+    signingConfigs {
+        create("app") {
+            storeFile = file("signing.jks")
+            storePassword = "garagemate"
+            keyAlias = "garagemate"
+            keyPassword = "garagemate"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("app")
         }
     }
 

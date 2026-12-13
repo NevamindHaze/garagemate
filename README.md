@@ -27,7 +27,7 @@ A small, native Android app in the spirit of [AttendSmartly](https://github.com/
 
 GarageMate is not on the Play Store — you sideload the APK.
 
-1. Open the [**latest release**](https://github.com/NevamindHaze/garagemate/releases/tag/apk-latest) and download `GarageMate-debug.apk`.
+1. Open the [**latest release**](https://github.com/NevamindHaze/garagemate/releases/tag/apk-latest) and download `GarageMate.apk`.
 2. Copy it to your phone and open it. Allow "install unknown apps" if prompted.
 3. Install and open.
 
@@ -35,7 +35,7 @@ Every push to `main` rebuilds the APK and updates that release automatically. Yo
 
 **Auto-updates with [Obtainium](https://github.com/ImranR98/Obtainium):** add this repo's URL (`https://github.com/NevamindHaze/garagemate`) as an app. Obtainium tracks the rolling `apk-latest` release, so each push updates you automatically.
 
-> The APK is signed with the standard Android **debug** key, which is enough to install and run. It is not a Play-Store release build.
+> The APK is signed with a stable self-signed key that every build reuses, so updates install over each other. It is not a Play Store release key.
 
 ## Tech stack
 
